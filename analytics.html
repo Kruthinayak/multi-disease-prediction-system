@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - HealthAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">🩺 HealthAI</div>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict-page">Predict</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="/dashboard"><span class="menu-icon">🏠</span> Dashboard</a></li>
+            <li><a href="/predict-page"><span class="menu-icon">🔬</span> Predict Disease</a></li>
+            <li><a href="/analytics" class="active"><span class="menu-icon">📈</span> Analytics</a></li>
+            <li><a href="/patients"><span class="menu-icon">👥</span> Patients</a></li>
+            <li><a href="/reports"><span class="menu-icon">📊</span> Reports</a></li>
+            <li><a href="/settings"><span class="menu-icon">⚙️</span> Settings</a></li>
+            <li><a href="/logout"><span class="menu-icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="dashboard-container">
+        <h2>Analytics</h2>
+        <div class="chart-card">
+            <h3>Total Predictions: {{ predictions|length }}</h3>
+            <p style="color: #7f8c8d;">Detailed analytics and insights coming soon...</p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    © 2026 HealthAI | AI Powered Healthcare Prediction System
+</footer>
+
+</body>
+</html>

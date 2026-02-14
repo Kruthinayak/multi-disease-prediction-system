@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - HealthAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">🩺 HealthAI</div>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict-page">Predict</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard-wrapper">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="/dashboard" class="active"><span class="menu-icon">🏠</span> Dashboard</a></li>
+            <li><a href="/predict-page"><span class="menu-icon">🔬</span> Predict Disease</a></li>
+            <li><a href="/analytics"><span class="menu-icon">📈</span> Analytics</a></li>
+            <li><a href="/patients"><span class="menu-icon">👥</span> Patients</a></li>
+            <li><a href="/reports"><span class="menu-icon">📊</span> Reports</a></li>
+            <li><a href="/settings"><span class="menu-icon">⚙️</span> Settings</a></li>
+            <li><a href="/logout"><span class="menu-icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="dashboard-container">
+        <h2>Health Analytics Dashboard</h2>
+        
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value">{{ total }}</div>
+                <div class="stat-label">Total Patients</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-value">{{ healthy }}</div>
+                <div class="stat-label">Healthy</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">⚠️</div>
+                <div class="stat-value">{{ at_risk }}</div>
+                <div class="stat-label">At Risk</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value">{{ "%.1f"|format(accuracy) }}%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid" style="grid-template-columns: repeat(2, 1fr);">
+            <div class="chart-card">
+                <h3>Disease Risk Distribution</h3>
+                <canvas id="riskChart" height="60"></canvas>
+            </div>
+            
+            <div class="chart-card">
+                <h3>Monthly Predictions Trend</h3>
+                <canvas id="monthlyChart" height="60"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    © 2026 HealthAI | AI Powered Healthcare Prediction System
+</footer>
+
+<script>
+// Data from backend
+const healthyCount = {{ healthy or 0 }};
+const atRiskCount = {{ at_risk or 0 }};
+const predictionsData = {{ predictions|tojson|safe }};
+
+// Risk Distribution Chart
+const riskCtx = document.getElementById('riskChart');
+if (riskCtx) {
+    new Chart(riskCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Healthy', 'At Risk'],
+            datasets: [{
+                data: healthyCount === 0 && atRiskCount === 0 ? [1, 0] : [healthyCount, atRiskCount],
+                backgroundColor: ['#27ae60', '#e74c3c'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                tooltip: {
+                    enabled: healthyCount > 0 || atRiskCount > 0
+                }
+            }
+        }
+    });
+}
+
+// Monthly Predictions Chart
+const monthlyCtx = document.getElementById('monthlyChart');
+if (monthlyCtx) {
+    const monthCounts = {};
+    if (predictionsData && predictionsData.length > 0) {
+        predictionsData.forEach(p => {
+            const month = p.date.substring(0, 7);
+            monthCounts[month] = (monthCounts[month] || 0) + 1;
+        });
+    }
+
+    const months = Object.keys(monthCounts).slice(-6);
+    const counts = months.map(m => monthCounts[m]);
+
+    new Chart(monthlyCtx, {
+        type: 'line',
+        data: {
+            labels: months.length > 0 ? months : ['No Data'],
+            datasets: [{
+                label: 'Predictions',
+                data: counts.length > 0 ? counts : [0],
+                borderColor: '#667eea',
+                backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>

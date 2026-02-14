@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients - HealthAI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="logo">🩺 HealthAI</div>
+    <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/predict-page">Predict</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard-wrapper">
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="/dashboard"><span class="menu-icon">🏠</span> Dashboard</a></li>
+            <li><a href="/predict-page"><span class="menu-icon">🔬</span> Predict Disease</a></li>
+            <li><a href="/analytics"><span class="menu-icon">📈</span> Analytics</a></li>
+            <li><a href="/patients" class="active"><span class="menu-icon">👥</span> Patients</a></li>
+            <li><a href="/reports"><span class="menu-icon">📊</span> Reports</a></li>
+            <li><a href="/settings"><span class="menu-icon">⚙️</span> Settings</a></li>
+            <li><a href="/logout"><span class="menu-icon">🚪</span> Logout</a></li>
+        </ul>
+    </aside>
+
+    <div class="dashboard-container">
+        <h2>Patient Records</h2>
+        <div class="chart-card">
+            {% if predictions|length > 0 %}
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #f8f9fa; text-align: left;">
+                        <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Date</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Age</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Glucose</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">BP</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">BMI</th>
+                        <th style="padding: 12px; border-bottom: 2px solid #dee2e6;">Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in predictions %}
+                    <tr>
+                        <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">{{ p.date }}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">{{ p.age }}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">{{ p.glucose }}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">{{ p.bp }}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">{{ p.bmi }}</td>
+                        <td style="padding: 12px; border-bottom: 1px solid #dee2e6;">
+                            {% if p.result == 1 %}
+                            <span style="color: #e74c3c; font-weight: 600;">⚠️ At Risk</span>
+                            {% else %}
+                            <span style="color: #27ae60; font-weight: 600;">✅ Healthy</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color: #7f8c8d; text-align: center; padding: 40px;">No patient records yet</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<footer>
+    © 2026 HealthAI | AI Powered Healthcare Prediction System
+</footer>
+
+</body>
+</html>
